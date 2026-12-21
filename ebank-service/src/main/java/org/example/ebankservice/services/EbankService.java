@@ -1,6 +1,8 @@
 package org.example.ebankservice.services;
 
 import org.example.ebankservice.entities.BankAccount;
+import org.example.ebankservice.feign.CustomerRestClient;
+import org.example.ebankservice.model.Customer;
 import org.example.ebankservice.repository.BankAccountRepository;
 import org.springframework.stereotype.Service;
 
@@ -11,9 +13,11 @@ import java.util.UUID; // 1. Le bon import
 @Service
 public class EbankService {
     private BankAccountRepository accountRepository;
+    private CustomerRestClient customerRestClient;
 
-    public EbankService(BankAccountRepository accountRepository){
+    public EbankService(BankAccountRepository accountRepository, CustomerRestClient customerRestClient){
         this.accountRepository = accountRepository;
+        this.customerRestClient = customerRestClient;
     }
 
     public List<BankAccount> getAllBankAccounts(){
@@ -21,14 +25,20 @@ public class EbankService {
     }
 
     public BankAccount getBankAccountById(String id){
-        return accountRepository.findById(id)
+         BankAccount bankAccount = accountRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
+         bankAccount.setCustomer(customerRestClient.getCustomerById(bankAccount.getCustomerId()));
+     return bankAccount;
     }
 
     public BankAccount save(BankAccount bankAccount){
-        // 2. Génération correcte de l'UUID
-        bankAccount.setId(UUID.randomUUID().toString());
-        bankAccount.setCreateAt(new Date());
-        return accountRepository.save(bankAccount);
+       try{
+           bankAccount.setId(UUID.randomUUID().toString());
+           bankAccount.setCreateAt(new Date());
+           return accountRepository.save(bankAccount);
+       }catch(Exception e){
+           throw new RuntimeException(e.getMessage());
+       }
+
     }
 }
