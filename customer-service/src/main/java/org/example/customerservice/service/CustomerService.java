@@ -32,7 +32,6 @@ public class CustomerService {
         return customerRepository.save(customer);
     }
 
-    @McpTool(name = "createCustomer", description = "Create a new customer with a name and an email")
     public Customer createCustomer(@McpToolParam(description = "The customer name") String name,
                                    @McpToolParam(description = "The customer email") String email) {
         return saveCustomer(Customer.builder().name(name).email(email).build());
